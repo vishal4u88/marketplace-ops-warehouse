@@ -1,0 +1,37 @@
+-- ============================================================================
+-- Marketplace Operations Warehouse — Star Schema
+-- Built by etl/build_warehouse.py into data/warehouse.db (SQLite)
+-- This file documents the schema; the ETL script creates it programmatically.
+-- ============================================================================
+
+-- FACT TABLE ------------------------------------------------------------
+-- fact_orders: one row per order line item (order_id + order_item_id)
+--   order_id                  TEXT
+--   order_item_id             INTEGER
+--   customer_id               TEXT   -> dim_customer.customer_id
+--   seller_id                 TEXT   -> dim_seller.seller_id
+--   product_id                TEXT   -> dim_product.product_id
+--   purchase_date_key         INTEGER (YYYYMMDD) -> dim_date.date_key
+--   order_status               TEXT
+--   price                      REAL   (item price, R$)
+--   freight_value              REAL   (item freight cost, R$)
+--   payment_value_total        REAL   (order-level total across all payment rows)
+--   payment_installments_max   INTEGER
+--   payment_type_primary       TEXT   (most common payment type on the order)
+--   review_score                REAL   (order-level average review score)
+--   review_count                INTEGER
+--   delivery_days               REAL   (purchase -> customer delivery, NULL if not delivered or invalid window)
+--   estimated_delivery_days     REAL   (purchase -> estimated delivery date)
+--   delivered_late               BOOLEAN
+--   is_valid_delivery_window     BOOLEAN (FALSE for the handful of rows failing the delivery>=purchase business rule)
+
+-- DIMENSION TABLES -------------------------------------------------------
+-- dim_date:      date_key (YYYYMMDD), date, year, month, month_name, day, day_of_week, year_month
+-- dim_customer:  customer_id, customer_unique_id, customer_zip_code_prefix, customer_city, customer_state
+-- dim_seller:    seller_id, seller_zip_code_prefix, seller_city, seller_state
+-- dim_product:   product_id, product_category_name, product_category_name_english,
+--                product_weight_g, product_length_cm, product_height_cm, product_width_cm
+
+-- Note: no geolocation dimension — the Olist geolocation CSV was not available
+-- through this build's public data source, so regional analysis uses
+-- customer_state / seller_state instead of lat/lng.
